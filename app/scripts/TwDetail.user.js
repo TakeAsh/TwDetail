@@ -1,7 +1,7 @@
 ﻿// ==UserScript==
 // @name         TwDetail
 // @namespace    https://www.TakeAsh.net/
-// @version      2025-09-07_07:30
+// @version      2026-07-11_17:00
 // @description  Enhance twitter
 // @author       TakeAsh
 // @match        https://twitter.com/*
@@ -10,7 +10,8 @@
 // @match        https://*.x.com/*
 // @require      https://raw.githubusercontent.com/TakeAsh/js-Modules/main/modules/PrepareElement.js
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=twitter.com
-// @grant        none
+// @grant        GM.xmlHttpRequest
+// @connect      takeash.net
 // ==/UserScript==
 
 (async (w, d) => {
@@ -155,17 +156,16 @@
       return null;
     }
     sessionStorage[keyStorage] = JSON.stringify(session);
-    const response = await fetch(`${conf.uriApi}tweet/details`, {
+    const response = await GM.xmlHttpRequest({
+      url: `${conf.uriApi}tweet/details`,
       method: 'POST',
-      mode: 'cors',
-      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
       },
-      body: JSON.stringify(linkIds),
+      data: JSON.stringify(linkIds),
     });
-    const result = await response.json();
+    const result = JSON.parse(response.responseText);
     await getLimits(session);
     if (!result) {
       console.log(`Failed to fetch at 'getDetails'`);
@@ -181,24 +181,22 @@
   }
 
   async function getLimits(session) {
-    const response = await fetch(`${conf.uriApi}tweet/rate_limits`, {
+    const response = await GM.xmlHttpRequest({
+      url: `${conf.uriApi}tweet/rate_limits`,
       method: 'GET',
-      mode: 'cors',
-      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
       },
     });
-    limits = await response.json();
+    limits = JSON.parse(response.responseText);
     console.log(limits);
   }
 
   async function getSession() {
     const options = {
+      url: conf.uriApi,
       method: 'GET',
-      mode: 'cors',
-      credentials: 'include',
     };
     const session = JSON.parse(sessionStorage[keyStorage] || '{}');
     if ((session.expire || 0) <= Date.now()) { return null }
@@ -206,9 +204,9 @@
       options.headers = { Authorization: `Bearer ${session.access_token}` };
     }
     try {
-      const response = await fetch(conf.uriApi, options);
-      const result = await response.json();
-      if (!response.ok) {
+      const response = await GM.xmlHttpRequest(options);
+      const result = JSON.parse(response.responseText);
+      if (response.status != 200) {
         console.log(result);
         return null;
       }
@@ -224,14 +222,13 @@
     Object.keys(conf.credential)
       .forEach(key => data.append(key, conf.credential[key]));
     try {
-      const response = await fetch(`${conf.uriApi}token`, {
+      const response = await GM.xmlHttpRequest({
+        url: `${conf.uriApi}token`,
         method: 'POST',
-        mode: 'cors',
-        credentials: 'include',
-        body: data,
+        data: data,
       });
-      const result = await response.json();
-      if (!response.ok) {
+      const result = JSON.parse(response.responseText);
+      if (response.status != 200) {
         console.log(result);
         return null;
       }
