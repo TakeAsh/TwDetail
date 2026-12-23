@@ -17,7 +17,7 @@
 (async (w, d) => {
   'use strict';
   const keyStorage = 'TwDetail';
-  const spanCheckTarget = 30 * 1000;
+  const spanCheckTarget = 3 * 60 * 1000;
   //initConf('https://api.example.com/', 'my_name', 'my_password');
   if (!localStorage[keyStorage]) {
     console.error('config not saved')
@@ -28,7 +28,7 @@
   const regStatusId = /\/status\/(?<id>\d+)/;
   const details = {};
   let limits = {};
-  await sleep(1 * 1000);
+  await sleep(5 * 1000);
   addStyle({
     '.buttonTwDetail': {
       margin: '0em 0em 0em 0.4em',
