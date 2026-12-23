@@ -1,7 +1,7 @@
 ﻿// ==UserScript==
 // @name         TwDetail
 // @namespace    https://www.TakeAsh.net/
-// @version      2026-07-11_17:00
+// @version      2026-12-24_05:30
 // @description  Enhance twitter
 // @author       TakeAsh
 // @match        https://twitter.com/*
@@ -129,22 +129,16 @@
         }));
       }
       if (detail.medias) {
-        detail.medias.forEach((media, i) => {
-          const index = String.fromCodePoint(0x61 + i);
-          a.parentNode.appendChild(prepareElement({
-            tag: 'button',
-            classes: ['buttonTwDetail'],
-            dataset: {
-              id: a.dataset.twd,
-              index: index,
-              url: media.url,
-              ext: media.ext
-            },
-            textContent: index,
-            title: `${media.type}/${media.ext}`,
-            events: { click: downloadMedia, },
-          }));
-        });
+        a.parentNode.appendChild(prepareElement({
+          tag: 'button',
+          classes: ['buttonTwDetail'],
+          dataset: {
+            id: a.dataset.twd,
+            medias: JSON.stringify(detail.medias),
+          },
+          textContent: 'Medias',
+          events: { click: downloadMedias, },
+        }));
       }
     });
   }
@@ -244,20 +238,25 @@
     return m && m.groups.id ? m.groups.id : null;
   }
 
-  async function downloadMedia(event) {
-    const info = event.target.dataset;
-    const response = await fetch(info.url, {
-      mode: 'cors',
-    });
-    const blob = await response.blob();
-    const dataUrl = URL.createObjectURL(blob);
-    const link = prepareElement({
-      tag: 'a',
-      download: `${info.id}${info.index}.${info.ext}`,
-      href: dataUrl,
-    });
-    link.click();
-    URL.revokeObjectURL(dataUrl);
+  async function downloadMedias(event) {
+    const data = event.target.dataset;
+    const medias = JSON.parse(data.medias);
+    let i = 0;
+    for (const media of medias) {
+      const index = String.fromCodePoint(0x60 + (++i));
+      const response = await fetch(media.url, {
+        mode: 'cors',
+      });
+      const blob = await response.blob();
+      const dataUrl = URL.createObjectURL(blob);
+      const link = prepareElement({
+        tag: 'a',
+        download: `${data.id}${index}.${media.ext}`,
+        href: dataUrl,
+      });
+      link.click();
+      URL.revokeObjectURL(dataUrl);
+    }
   }
 
   function copyText(event) {
