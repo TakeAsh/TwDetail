@@ -256,6 +256,7 @@
       });
       link.click();
       URL.revokeObjectURL(dataUrl);
+      await sleep(500);
     }
   }
 
